@@ -1,0 +1,31 @@
+# {Pass} orchestrator notes
+
+The single running notes file for the pass. Lives in temp/shared, never the repo. Every subagent
+prompt points here. Append as lessons land.
+
+## Environment facts (verified {date})
+- Orchestrator worktree / branch, push state.
+- **Runner gotcha:** the exact test command WITH required flags, and what a bare invocation breaks.
+- Install / deps: which tree to junction into sweep worktrees; the no-install rule.
+- Encoding traps (e.g. a shell that ANSI-decodes on read; a BOM added by a file-write command).
+- Derived-artifact hook: does it fire on commits? on merges? the chore-commit remedy.
+
+## Baselines (measure at the pass base commit; update after each merge)
+- Tests: {suites} (skip {n}) / {tests} (pass {n} + skip {n}) / {snapshots}.
+- Type-check: {0 errors}.
+- Cite multiset: {method} → {n} tokens at `{sha}`.
+- Structural metric: {e.g. import-cycle count} = {n} at `{sha}`.
+
+## Ticket state
+- Ticket {N} {DONE / …}: merged `{sha}` + chore `{sha}`, tag `step/{NN}-{slug}` pushed. Trio: {GV
+  n/n, SPEC nH/nM, STANDARDS nH/nM} — all folded. New baseline: {…}. {register entries}.
+
+## Lessons / prompt hygiene
+- {e.g. never put a quotable framing phrase in a builder prompt — it lands in a committed file}.
+
+## Owner rule — subagent context budget (all subagents, all sessions)
+- Cap 260k. At 70% weigh finishing vs crossing 80%. If not, or at 80%: STOP at a green commit
+  boundary, write `HANDOFF-{N}-{role}-part{P}.md` (done / pending / decisions / next) to temp, notify
+  the orchestrator.
+- Orchestrator: put this rule verbatim in every prompt; resume a heavy session from its handoff or
+  start fresh; a session that already did a full build/review pass is spent.
