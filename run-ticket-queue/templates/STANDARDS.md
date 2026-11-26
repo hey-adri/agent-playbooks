@@ -3,6 +3,12 @@
 Verdict: **{HARD} HARD / {MINOR} MINOR**.
 
 ## Verified clean (evidence)
+### Code quality (repo standards + smell baseline)
+- The repo's documented standards (`CODING_STANDARDS.md` / `CONTRIBUTING.md` — searched for; listed
+  here) and the code-smell baseline, applied per `code-review`: documented-standard breaches can be
+  HARD; baseline smells are always judgement calls (name them: "possible Feature Envy"); a documented
+  repo standard overrides the baseline; anything tooling enforces is skipped.
+
 ### {prose file / module}
 - {what you checked and the evidence — e.g. process-vocabulary grep → empty; every cite verified at
   base; no tables → pipe-balance vacuous}.

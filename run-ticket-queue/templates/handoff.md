@@ -17,7 +17,8 @@ target files + settled rulings inline.
 
 ## Doctrine (carried from prior passes)
 KEEP cites; process vocabulary stays out of committed text; the current rule stated once; fence =
-contract; pins before moves; the trio axes; fold = one commit; cumulative GV before merge.
+contract; pins before moves; the review axes (Standards / Spec / gates); fold = one commit; cumulative
+GV before merge.
 
 ## Environment gotchas
 Runner flags, flake remedy, no-install rule, encoding traps, tracker-CLI quirks, derived-artifact hook

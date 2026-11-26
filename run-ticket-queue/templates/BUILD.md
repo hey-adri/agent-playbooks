@@ -31,5 +31,5 @@ Who imports what; confirm no importer still points at a deleted module (no shim)
 ## 6. Notes for the orchestrator
 Committed-index staleness, brief status, anything a later ticket must know.
 
-## 7. Fold (trio findings) — commit `{sha}`
+## 7. Fold (review findings) — commit `{sha}`
 Each finding → folded / skipped (why). Fold-HEAD gate numbers.

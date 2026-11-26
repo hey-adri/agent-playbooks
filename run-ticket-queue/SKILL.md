@@ -1,6 +1,6 @@
 ---
 name: run-ticket-queue
-description: Run an owner-decided queue of tickets to merged+tagged, unattended — a builder plus a review trio and hard gates per ticket, a register for cleanup, one MR at the end.
+description: Run an owner-decided queue of tickets to merged+tagged, unattended — a builder plus a review (code-review + gates) per ticket, a register for cleanup, one MR at the end. Composes the Matt Pocock engineering skills and the graphify graph.
 disable-model-invocation: true
 ---
 
@@ -11,6 +11,12 @@ unattended. You own the queue, the worktrees, the prompts, the merges/tags/pushe
 the notes file. You do **not** write product code — subagents do, each from fresh context; you read
 only their report summaries and the evidence files they write.
 
+This skill does **not** reimplement planning or review — it *conducts* the Matt Pocock engineering
+skills (`grilling`, `to-spec`, `to-tickets`, `code-review`, `tdd`, `domain-modeling`, `retro`, …) and
+the repo's **graphify** graph. It is a harder, more disciplined variant of `implement-spec`: same
+loop, plus a per-ticket review round, a fold, cumulative gate-verify, per-ticket merge + tag, a
+register, and a context-budget/handoff discipline.
+
 A **pass** is one run over the queue. A **ticket** is one spec line the owner has already decided.
 Every ticket runs the same loop (§ Per-ticket loop). Non-blocking findings go to the **register**,
 surfaced at pass end. The owner opens exactly **one MR** to the trunk when the pass closes.
@@ -20,21 +26,34 @@ dispatch skeletons live in [`prompts/`](prompts/); the evidence and artifact sha
 [`templates/`](templates/). Reach for a template only when you hit the step that writes it — this
 skill stays small by pointing at them, not inlining them.
 
+## 0. Environment check (hard dependency — do this first)
+
+This skill only works when its dependencies are installed. Before any ticket, verify both are
+present; if either is missing, **stop and guide setup** — do not proceed on a partial setup.
+
+- **Matt Pocock skills** — the ones this skill *calls*: `code-review`, `grilling`, `tdd`,
+  `domain-modeling`, `codebase-design`; and the ones the owner runs: `to-spec`, `to-tickets`,
+  `improve-codebase-architecture`, `retro`, `setup-matt-pocock-skills`.
+- **graphify graph** — the CLI, a committed `graphify-out/graph.json`, and the merge-driver/hooks —
+  the structural gates and the post-merge derived-artifact rebuild lean on it.
+
+The check commands and the setup steps for each missing piece are in [`SETUP.md`](SETUP.md).
+
 ## Preconditions (before any ticket is built)
 
-1. **Design locked by the owner.** Every open decision is resolved and recorded — typically in a
-   grilling session with the owner *before* the pass starts. Your first action in a fresh session
-   is a single go/no-go confirmation of that design record. Builders never re-litigate settled
-   semantics.
-2. **Queue is owner-ordered.** Each ticket = one spec line: scope, target files, rulings inline. A
-   big ticket carries a **brief** (design doc) as its FIRST commit — the owner reviews briefs inline
-   as part of the ticket, no separate approval round.
+1. **Design locked by the owner.** Run the `grilling` skill to resolve the decision tree (Q1..Qn)
+   with the owner and record it. Your first action in a fresh session is a single go/no-go
+   confirmation of that record. Builders never re-litigate settled semantics.
+2. **Queue produced and owner-ordered.** The queue comes from `to-spec` + `to-tickets` (a feature),
+   or `improve-codebase-architecture` → grill → `to-tickets` (a refactor pass). Each ticket = one
+   spec line: scope, target files, rulings inline. A big ticket carries a **brief** (design doc) as
+   its FIRST commit — the owner reviews briefs inline, no separate approval round.
 3. **Baselines measured at the pass base commit** and written to the notes file: test sums,
-   type-check state, provenance-cite multiset, any structural metric (e.g. import-cycle count).
-   These are the numbers every ticket's gates are checked against.
+   type-check state, provenance-cite multiset, and the structural metric (import-SCC count via
+   `graphify`). These are the numbers every ticket's gates are checked against.
 4. **Notes file created** from [`templates/orchestrator-notes.md`](templates/orchestrator-notes.md)
-   in the temp/shared folder (never the repo): baselines, environment gotchas, ticket state,
-   lessons. Every subagent prompt points at it.
+   in the temp/shared folder (never the repo): baselines, environment gotchas, ticket state, lessons.
+   Every subagent prompt points at it.
 5. **Entry point** — if you are resuming a pass, start from its handoff doc
    ([`templates/handoff.md`](templates/handoff.md)); confirm its repo / tracker / queue state before
    building.
@@ -46,24 +65,25 @@ All subagents start from fresh context; the orchestrator stays light.
 | Role | Does | Never does |
 |---|---|---|
 | **Orchestrator** (you) | Owns queue, worktrees, prompts, merges/tags/pushes, register, notes file. Reads only report summaries + evidence paths. | Edits product code; re-reads full audits; stacks follow-up rounds on an exhausted subagent session. |
-| **Builder** (1/ticket) | Works in its own worktree off the pass-branch tip. Commits locally, self-runs gates, writes `BUILD<NN>.md`. | Pushes; touches other worktrees; runs dependency installs; reports more than ~15 lines. |
+| **Builder** (1/ticket) | Works in its own worktree off the pass-branch tip. Builds behaviour changes via the `tdd` skill; commits locally, self-runs gates, writes `BUILD<NN>.md`. | Pushes; touches other worktrees; runs dependency installs; reports more than ~15 lines. |
+| **`code-review`** (Matt's skill, 1/round) | The two-axis review of the ticket diff — **Standards** (repo `CODING_STANDARDS.md`/`CONTRIBUTING.md` + the code-smell baseline) and **Spec** (faithful to the ticket/brief). Two parallel fresh sub-agents, reported side by side. The Spec axis also adjudicates the builder's rulings (accept/reject each, with reason). | Re-litigates owner-settled decisions; edits; reranks findings across the two axes. |
 | **GV — gate-verify** (1/round) | Independently RE-MEASURES every gate at HEAD; trusts no builder claim; re-runs the pins at the pre-move commit. Writes `GATE<NN>.md`. | Edits or commits anything; writes evidence into the worktree (temp folder only). |
-| **SPEC** (1/round) | Judges the diff against the ticket spec and the ticket's own brief; adjudicates the builder's rulings (accept/reject each, with reason); hunts scope creep. Writes `SPEC<NN>.md`. | Re-litigates owner-settled decisions; edits. |
-| **STANDARDS** (1/round) | Quality, encoding, and doctrine vocabulary on the diff; byte-checks moved blocks; scans for mojibake. Writes `STANDARDS<NN>.md`. | Spec or gate work — hands cross-axis findings to those reviewers instead. |
 
-The **trio** (GV + SPEC + STANDARDS) runs in parallel once the builder reports.
+The review round runs `code-review` (its two axes) **in parallel with** the GV sub-agent — three
+review sub-agents total, two of them Matt's. `code-review` carries the code-quality brain; GV adds
+the measurement axis Matt's review doesn't have.
 
 ## Per-ticket loop
 
 1. **Worktree** — cut from the pass-branch tip, branch `sweep-<NN>-<slug>`. Make shared deps
    available (junction/symlink to a complete install — builders never install); copy the env file.
 2. **Builder** → 1–5 commits, in order: pins first, then moves/fixes, then doc/status truth.
-   Dispatch [`prompts/builder.md`](prompts/builder.md). *Done when:* the builder reports ≤15 lines
-   with SHAs, gate numbers, and rulings.
-3. **Trio** in parallel → HARD/MINOR findings, each with file:line, evidence files in temp. Dispatch
-   [`prompts/gate-verify.md`](prompts/gate-verify.md), [`prompts/spec.md`](prompts/spec.md),
-   [`prompts/standards.md`](prompts/standards.md). *Done when:* all three evidence files exist and
-   each verdict is stated.
+   Behaviour-changing tickets build via `tdd`. Dispatch [`prompts/builder.md`](prompts/builder.md).
+   *Done when:* the builder reports ≤15 lines with SHAs, gate numbers, and rulings.
+3. **Review round** — call `code-review` on the ticket diff (Standards + Spec), and run the GV
+   sub-agent in parallel. Adjudicate the builder's rulings in the Spec axis. Dispatch
+   [`prompts/review.md`](prompts/review.md) and [`prompts/gate-verify.md`](prompts/gate-verify.md).
+   *Done when:* `SPEC<NN>.md`, `STANDARDS<NN>.md`, `GATE<NN>.md` exist and each verdict is stated.
 4. **Fold** = ONE additional commit by the same builder addressing all findings; anything skipped
    states why. Settle reviewer conflicts by **measuring** (both can be right under different
    metrics — state both), never by voting. Dispatch [`prompts/fold.md`](prompts/fold.md). *Done
@@ -72,7 +92,7 @@ The **trio** (GV + SPEC + STANDARDS) runs in parallel once the builder reports.
 6. **Merge** `--no-ff` into the pass branch with a big factual message via `-F <file>` (UTF-8
    **without BOM**): per-commit narrative, gates with numbers, review verdicts, rulings. See
    [`templates/merge-message.md`](templates/merge-message.md).
-7. **Derived-artifact chore** commit if a code-graph/index hook doesn't fire on merges.
+7. **Derived-artifact chore** — rebuild the graphify graph if the merge didn't fire the hook.
 8. **Annotated tag** `step/<NN>-<slug>` ON THE MERGE COMMIT (not the chore).
 9. **Push** the branch + tag, then update the notes file's baselines and ticket state.
 
@@ -91,10 +111,13 @@ Record the project's exact commands in the notes file; the gate *classes* are co
   Deletions are HARD: a deleted file's cites get re-homed, not dropped. Additions are routine —
   record them.
 - **File fence** — the changed-file set must equal the expected set. Goldens, snapshots, lockfiles,
-  generated indexes stay untouched mid-pass; changing a golden opens a new ticket.
+  generated indexes (incl. `graphify-out/graph.json`) stay untouched mid-pass by builders; changing
+  a golden opens a new ticket.
 - **Pins before moves** — characterization-pin the behaviour/bytes green on the OLD code first; the
   pin file then stays zero-diff *by expectation* (comment/title edits allowed, pinned literals and
   assertions are not) and passes unchanged across the move.
+- **Structural metric** — import-SCC count (or the project's equivalent) re-measured on a **fresh
+  `graphify` extract**, never the committed index.
 - **Encoding** — strict UTF-8, mojibake scan on added lines, dashes intact, line endings preserved,
   `git diff --check` clean.
 - **Deliberate reds as evidence** — when a fix intentionally changes behaviour, pin the OLD
@@ -114,6 +137,8 @@ mid-ticket fence expansion.
   byte-identically.
 - A deleted module leaves no re-export shim: importers re-point or die.
 - Test titles are contracts; they describe behaviour, not process.
+- Use the `codebase-design` vocabulary (module, interface, depth, seam, adapter, leverage, locality)
+  for architecture talk; keep `GLOSSARY.md` and `docs/adr/` current via the `domain-modeling` skill.
 - Non-blocking findings go to the **register**
   ([`templates/register-entry.md`](templates/register-entry.md)) — surfaced at pass end, never
   silently dropped or scope-crept into a ticket.
@@ -128,26 +153,27 @@ Carry this rule verbatim into every subagent prompt:
 
 Then spawn a **fresh** subagent from that handoff
 ([`templates/handoff-partN.md`](templates/handoff-partN.md)). Reuse a builder session only for its
-fold round; the trio and cumulative rounds get fresh sessions. A session that already did a full
-build or review pass is spent — start the next round fresh.
+fold round; the review round and cumulative rounds get fresh sessions. A session that already did a
+full build or review pass is spent — start the next round fresh.
 
 ## End of pass
 
-- Closing summary table: ticket → merge SHA → tag → trio verdicts → notable catches.
+- Closing summary table: ticket → merge SHA → tag → review verdicts → notable catches.
 - Final baselines recorded; the **register** handed to the owner.
+- Run the `retro` skill on the pass; the register is its input.
 - Owner-only actions listed explicitly: open the one MR to trunk; rebase stale sibling branches
   against the absorbed trunk.
 - During the pass, audits stay frozen — new findings go to the register, not a re-run.
 
 ## Files
 
-- [`prompts/`](prompts/) — parameterized dispatch skeletons: builder, gate-verify, spec, standards,
-  fold.
+- [`SETUP.md`](SETUP.md) — the dependency check (Matt skills + graphify) and setup guidance.
+- [`prompts/`](prompts/) — parameterized dispatch skeletons: builder, review, gate-verify, fold.
 - [`templates/`](templates/) — evidence and artifacts: BUILD / GATE / SPEC / STANDARDS, register
   entry, merge message, entry-point handoff, mid-session handoff, orchestrator notes.
 
 ## Optional: enforcement plugin
 
-The two rules most often broken by hand — *block push to `main`/`develop`* and *rebuild derived
-artifacts after a merge* — are a natural git-hook plugin. This skill states them as procedure only;
-wiring them as hooks is a separate, optional build.
+The two rules most often broken by hand — *block push to `main`/`develop`* and *rebuild the graphify
+graph after a merge* — are a natural git-hook plugin (cf. the `git-guardrails-claude-code` skill).
+This skill states them as procedure only; wiring them as hooks is a separate, optional build.

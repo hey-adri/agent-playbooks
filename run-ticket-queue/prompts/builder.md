@@ -16,7 +16,9 @@ you (runner flags, flake remedy, no-install rule, evidence-path rule).
 SPEC: {spec lines, settled rulings inline}. {If this is a brief ticket: the brief is your FIRST
 commit.}
 
-COMMIT ORDER (1–5 commits): pins first → moves/fixes → doc/status truth.
+COMMIT ORDER (1–5 commits): pins first → moves/fixes → doc/status truth. Build behaviour-changing
+tickets via the `tdd` skill (red-green-refactor); pins-before-moves is the same discipline applied to
+a move — pin the old behaviour green first.
 
 DOCTRINE: keep every cite / SHA / pointer verbatim; state the current rule once; committed prose
 carries no process vocabulary; a deleted module leaves no re-export shim; do not touch
