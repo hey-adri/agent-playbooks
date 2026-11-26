@@ -1,6 +1,8 @@
-# workflow-skills
+# agent-playbooks
 
-Portable agent skills for recurring engineering workflows.
+Portable agent skills — **playbooks** — for recurring engineering workflows. Each is a project-agnostic
+procedure an agent runs; project-specific tools are `{placeholders}` filled from a per-run notes file,
+never hardcoded.
 
 ## Skills
 
@@ -27,17 +29,17 @@ The skill's step 0 checks both are installed and, if not, stops and walks the ow
 project that has these two things wired up — the same setup Matt's `implement-spec` flow assumes,
 plus graphify.
 
-## Installing the skill itself
+## Installing
 
 OpenCode discovers skills in `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`, and
 a project's `.opencode/skills` / `.agents/skills`. To make `run-ticket-queue` available:
 
-- clone this repo into `~/.config/opencode/skills/` (so it sits at
-  `~/.config/opencode/skills/workflow-skills/run-ticket-queue/SKILL.md`), **or**
+- clone this repo into `~/.config/opencode/skills/` (so it lands at
+  `~/.config/opencode/skills/agent-playbooks/run-ticket-queue/SKILL.md`), **or**
 - point any project's `opencode.jsonc` at a checkout:
 
   ```jsonc
-  { "skills": ["~/shared/workflow-skills"] }
+  { "skills": ["~/shared/agent-playbooks"] }
   ```
 
 Invoke it by name — `@run-ticket-queue`, or the skill tool with that ID.
