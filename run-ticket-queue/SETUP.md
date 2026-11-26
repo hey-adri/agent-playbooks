@@ -40,6 +40,20 @@ git config merge.graphify.driver   # union-merge driver configured for this clon
 git config core.hooksPath          # repo hooks (e.g. .githooks) configured?
 ```
 
+PowerShell (Windows) equivalent:
+
+```powershell
+$names = 'code-review','grilling','tdd','domain-modeling','codebase-design',
+         'to-spec','to-tickets','improve-codebase-architecture','retro','setup-matt-pocock-skills'
+$roots = '.agents/skills','.opencode/skills',"$HOME/.config/opencode/skills","$HOME/.claude/skills"
+foreach ($s in $names) {
+  $hit = $roots | Where-Object { Test-Path (Join-Path $_ "$s/SKILL.md") } | Select-Object -First 1
+  if ($hit) { "ok   $s -> $hit" } else { "MISS $s" }
+}
+graphify --version; Test-Path graphify-out/graph.json
+git config merge.graphify.driver; git config core.hooksPath
+```
+
 Treat a `MISS` line, a failed `graphify --version`, a missing `graph.json`, or an empty
 `merge.graphify.driver` as "not set up."
 

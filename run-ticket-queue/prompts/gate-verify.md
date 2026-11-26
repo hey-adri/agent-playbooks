@@ -19,8 +19,8 @@ fence: changed set == expected, goldens/snapshots/lockfile untouched} · pin fil
 expectation · {structural metric, e.g. cycle count, on a FRESH extract — not the committed index} ·
 encoding clean (`git diff --check`).
 
-CONTEXT RULE: cap 260k; at ~70% assess against finishing; if tight, stop at a read-only checkpoint,
-write `HANDOFF-{N}-GV-part{P}.md` and report it.
+CONTEXT RULE: cap 260k; at ~70% weigh finishing without crossing 80%; if not, or at 80%: stop at a
+read-only checkpoint, write `HANDOFF-{N}-GV-part{P}.md` and report it.
 
 EVIDENCE: write `GATE{NN}.md` to `{temp dir}` following `templates/GATE.md`.
 

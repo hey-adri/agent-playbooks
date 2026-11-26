@@ -17,7 +17,7 @@ prompt points here. Append as lessons land.
 - Structural metric: {e.g. import-cycle count} = {n} at `{sha}`.
 
 ## Ticket state
-- Ticket {N} {DONE / …}: merged `{sha}` + chore `{sha}`, tag `step/{NN}-{slug}` pushed. Trio: {GV
+- Ticket {N} {DONE / …}: merged `{sha}` + chore `{sha}`, tag `step/{NN}-{slug}` pushed. Review: {GV
   n/n, SPEC nH/nM, STANDARDS nH/nM} — all folded. New baseline: {…}. {register entries}.
 
 ## Lessons / prompt hygiene

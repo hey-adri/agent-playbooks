@@ -24,8 +24,8 @@ disciplined variant of Matt Pocock's `implement-spec`. It hard-depends on:
 
 The skill's step 0 checks both are installed and, if not, stops and walks the owner through setup
 (see [`run-ticket-queue/SETUP.md`](run-ticket-queue/SETUP.md)). So "portable" means: it runs on any
-project that has these two things wired up — which is the same setup Matt's `implement-spec` flow
-already assumes.
+project that has these two things wired up — the same setup Matt's `implement-spec` flow assumes,
+plus graphify.
 
 ## Installing the skill itself
 

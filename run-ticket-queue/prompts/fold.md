@@ -17,7 +17,8 @@ Re-run the gates at the fold HEAD: type-check, exact sums, cite multiset, file f
 Update `BUILD{NN}.md` with a `## Fold` section: each finding → folded / skipped (why), and the
 fold-HEAD gate numbers.
 
-CONTEXT RULE: cap 260k; at ~70% assess against finishing; if tight, stop at a green commit boundary,
-write `HANDOFF-{N}-builder-part{P}.md` and report it.
+CONTEXT RULE: cap 260k; at ~70% weigh finishing without crossing 80%; if not, or at 80%: stop at a
+green commit boundary, write `HANDOFF-{N}-builder-part{P}.md` (done / pending / decisions / next) to
+the temp folder, and report it.
 
 REPORT ≤ 12 lines: fold SHA, gates PASS/FAIL with numbers, findings folded vs skipped.

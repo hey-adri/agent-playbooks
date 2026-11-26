@@ -6,8 +6,11 @@ temp). Run it **in parallel with** the GV sub-agent (`prompts/gate-verify.md`).
 
 ---
 
-Run the **`code-review`** skill on worktree `{path}`, fixed point `{base}` (diff `{base}..{head}`,
-three-dot). It runs its two axes as parallel fresh sub-agents:
+Run the **`code-review`** skill for ticket {N}, reviewing the builder's branch in worktree `{path}`:
+fixed point `{base}`, diff `{base}...{head}` (three-dot). `code-review` diffs against the current
+checkout's HEAD, so run its commands as `git -C {path} diff {base}...{head}` — otherwise it reviews
+the orchestrator's pass branch, not the builder's unmerged work. It runs its two axes as parallel
+fresh sub-agents:
 
 - **Standards** — repo `CODING_STANDARDS.md` / `CONTRIBUTING.md` (search for them; they must be on
   the list) plus the code-smell baseline. Distinguish hard violations (documented-standard breaches)
@@ -26,7 +29,8 @@ Then save the two axis reports, kept separate (do not merge or rerank across axe
 
 Both to `{temp dir}`, never the worktree.
 
-CONTEXT RULE (carry into each axis sub-agent): cap 260k; at ~70% assess against finishing; if tight,
-write `HANDOFF-{N}-{axis}-part{P}.md` and report it.
+CONTEXT RULE (carry into each axis sub-agent): cap 260k; at ~70% weigh finishing without crossing
+80%; if not, or at 80%: stop, write `HANDOFF-{N}-{axis}-part{P}.md` (done / pending / decisions /
+next) to the temp folder, and report it.
 
 REPORT ≤ 12 lines: HARD/MINOR per axis, verdict, each builder ruling accept/reject.

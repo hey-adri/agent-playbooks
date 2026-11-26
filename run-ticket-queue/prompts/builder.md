@@ -7,8 +7,8 @@ phrase in a builder prompt ends up in a committed file (a STANDARDS hard finding
 ---
 
 You are the **builder** for ticket {N} ("{title}"). Work ONLY in worktree `{path}` (branch
-`sweep-{NN}-{slug}`, base `{sha}`). Never touch other worktrees or the main clone; never push; never
-run dependency installs (deps are already junctioned in).
+`sweep-{NN}-{slug}`, base `{sha}`). Pushes, dependency installs, and other worktrees are the
+orchestrator's job — stay inside `{path}` (deps are already junctioned in).
 
 READ FIRST: {spec / brief paths}; the notes file `{notes-path}` — its environment gotchas apply to
 you (runner flags, flake remedy, no-install rule, evidence-path rule).
@@ -28,9 +28,9 @@ GATES (run before each commit and at HEAD): {type-check cmd → 0} · {test cmd 
 exact sums vs baseline, sanctioned flake remedy} · {cite-multiset method vs baseline} · {file fence:
 the expected changed-file set} · pins zero-diff by expectation.
 
-CONTEXT RULE: cap 260k; at ~70% assess against finishing; if tight, stop at a green commit boundary,
-write `HANDOFF-{N}-builder-part{P}.md` (done / pending / decisions / next) to the temp folder and
-report it.
+CONTEXT RULE: cap 260k; at ~70% weigh finishing without crossing 80%; if not, or at 80%: stop at a
+green commit boundary, write `HANDOFF-{N}-builder-part{P}.md` (done / pending / decisions / next) to
+the temp folder, and report it.
 
 EVIDENCE: write `BUILD{NN}.md` to `{temp dir}` (never the worktree), following `templates/BUILD.md`.
 
