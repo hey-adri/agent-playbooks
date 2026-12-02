@@ -36,9 +36,22 @@ the repo's **graphify** graph. Before any ticket, verify both are present; if ei
 
 ## Preconditions (before any ticket is built)
 
-1. **Design locked by the owner.** Run the `grilling` skill to resolve the decision tree (Q1..Qn)
-   with the owner and record it. Your first action in a fresh session is a single go/no-go
-   confirmation of that record. Builders never re-litigate settled semantics.
+1. **Design locked by the owner.** Run a grilling session with the owner to resolve the decision
+   tree (Q1..Qn) and record it. **Default to grilling WITH docs** — Matt's routing rule is "a
+   codebase to align against → `grill-with-docs`", and a pass always has one: load `grilling` and
+   `domain-modeling` together (that pair is all `grill-with-docs` is), so each settled term lands
+   in `GLOSSARY.md` the moment it resolves and gate-passing decisions land in `docs/adr/`. Grill
+   WITHOUT docs (`grilling` alone — what `grill-me` runs) only when there is no repo to align
+   against or the owner wants nothing written. Before round 1, **state the mode and the reason** —
+   "grilling with docs: I'll write `GLOSSARY.md` and `docs/adr/` as we settle" / "grilling without
+   docs: stateless, nothing written" — and honour a switch either way on the owner's word,
+   mid-session included: the interview continues on the same tree, only the writing stops or
+   starts. (The owner may also type `/grill-with-docs` or `/grill-me` himself — both are
+   user-invoked.) `grill-with-docs` is reported to silently skip its writing half when driven from
+   an orchestration layer like this one — after the session, verify the writes landed (`git status`
+   on `GLOSSARY.md` and `docs/adr/`). Record the mode in the notes file. Your first action in a
+   fresh session is a single go/no-go confirmation of that record. Builders never re-litigate
+   settled semantics.
 2. **Queue produced and owner-ordered.** The owner produces it with `to-spec` + `to-tickets` (a
    feature), or `improve-codebase-architecture` → grill → `to-tickets` (a refactor pass). Each ticket
    = one spec line: scope, target files, rulings inline. A big ticket carries a **brief** (design doc)

@@ -10,6 +10,12 @@ prompt points here. Append as lessons land.
 - Encoding traps (e.g. a shell that ANSI-decodes on read; a BOM added by a file-write command).
 - Derived-artifact hook: does it fire on commits? on merges? the chore-commit remedy.
 
+## Design record (grilling — precondition 1)
+- Mode: {with docs (`grilling` + `domain-modeling`) / without docs (`grilling` only)} — {why;
+  switched by the owner at {point}?}.
+- Tree: Q1..Qn recorded {where}. With-docs writes verified after the session: {GLOSSARY.md /
+  docs/adr diff at {sha} / n-a}.
+
 ## Baselines (measure at the pass base commit; update after each merge)
 - Tests: {suites} (skip {n}) / {tests} (pass {n} + skip {n}) / {snapshots}.
 - Type-check: {0 errors}.

@@ -11,7 +11,14 @@ the user-invoked ones (a skill cannot auto-invoke a user-invoked one — only th
 
 | Called by the orchestrator (model-invoked) | Owner-run (user-invoked) |
 |---|---|
-| `code-review`, `grilling`, `tdd`, `domain-modeling`, `codebase-design` | `to-spec`, `to-tickets`, `improve-codebase-architecture`, `retro`, `setup-matt-pocock-skills` |
+| `code-review`, `grilling`, `tdd`, `domain-modeling`, `codebase-design` | `grill-with-docs`, `grill-me`, `to-spec`, `to-tickets`, `improve-codebase-architecture`, `retro`, `setup-matt-pocock-skills` |
+
+**Grilling mode.** The design-lock session (SKILL.md § Preconditions 1) defaults to **with docs**:
+`grilling` + `domain-modeling` loaded together, which is exactly what the user-invoked
+`grill-with-docs` does (`grill-me` is `grilling` alone, stateless). The orchestrator runs the pair
+itself and announces the chosen mode to the owner, so `grill-with-docs` / `grill-me` are optional
+conveniences for owners who prefer to type the command — a `MISS` on those two does not block the
+pass; a `MISS` on `grilling` or `domain-modeling` does.
 
 **graphify.** The CLI, a committed `graphify-out/graph.json`, and the merge-driver + hooks. The
 structural gate (import-SCC count) and the post-merge derived-artifact rebuild both depend on it.

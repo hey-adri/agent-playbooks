@@ -20,7 +20,9 @@ disciplined variant of Matt Pocock's `implement-spec`. It hard-depends on:
 
 - **Matt Pocock's engineering skills** — calls `code-review`, `grilling`, `tdd`, `domain-modeling`,
   `codebase-design`; the owner runs `to-spec`, `to-tickets`, `improve-codebase-architecture`, `retro`,
-  `setup-matt-pocock-skills`.
+  `setup-matt-pocock-skills`. The design-lock grilling defaults to **with docs** (`grilling` +
+  `domain-modeling` — what `grill-with-docs` runs); the orchestrator states the mode before round 1
+  and the owner may switch between with-docs and without-docs (`grill-me`) at any point.
 - **graphify** — the repo's code graph, used for the structural gate (import-SCC count) and the
   post-merge derived-artifact rebuild.
 
