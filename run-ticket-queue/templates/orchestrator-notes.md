@@ -16,6 +16,12 @@ prompt points here. Append as lessons land.
 - Tree: Q1..Qn recorded {where}. With-docs writes verified after the session: {GLOSSARY.md /
   docs/adr diff at {sha} / n-a}.
 
+## Rebuild decision (precondition 3 — asked BEFORE going AFK)
+- Weighing: {n tickets, parallel?, collision map, seam risk} → recommendation {yes/no}.
+- Owner answer: {yes/no} ({date}). On yes: draft the theme map from the collision map and run
+  `ordered-review-rebuild` the moment the queue closes; boundary tags + gates per its plan.
+  On no: epic review = feature bundles only.
+
 ## Baselines (measure at the pass base commit; update after each merge)
 - Tests: {suites} (skip {n}) / {tests} (pass {n} + skip {n}) / {snapshots}.
 - Type-check: {0 errors}.

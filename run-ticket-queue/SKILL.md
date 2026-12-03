@@ -56,13 +56,22 @@ the repo's **graphify** graph. Before any ticket, verify both are present; if ei
    feature), or `improve-codebase-architecture` → grill → `to-tickets` (a refactor pass). Each ticket
    = one spec line: scope, target files, rulings inline. A big ticket carries a **brief** (design doc)
    as its FIRST commit — the owner reviews briefs inline, no separate approval round.
-3. **Baselines measured at the pass base commit** and written to the notes file: test sums,
+3. **Rebuild decision — asked BEFORE going AFK.** With the queue ordered, the orchestrator weighs
+   whether the pass justifies an end-of-pass `ordered-review-rebuild`: recommend YES when the queue
+   is big (~10+ tickets) with parallel builders, or the collision map shows several themes touching
+   shared files, or red seams look likely; otherwise recommend NO. Ask the owner **once**, with the
+   recommendation as the default answer — the queue runs unattended, so this is the last moment the
+   owner is present to decide. Record question, recommendation and answer in the notes file. On YES:
+   the rebuild runs automatically the moment the queue closes (AFK time does the work) and the owner
+   returns to both the closing table and a review-ordered branch. On NO: epic review uses the cheap
+   feature bundles (§ End of pass).
+4. **Baselines measured at the pass base commit** and written to the notes file: test sums,
    type-check state, provenance-cite multiset, and the structural metric (import-SCC count via
    `graphify`). These are the numbers every ticket's gates are checked against.
-4. **Notes file created** from [`templates/orchestrator-notes.md`](templates/orchestrator-notes.md)
+5. **Notes file created** from [`templates/orchestrator-notes.md`](templates/orchestrator-notes.md)
    in the temp/shared folder (never the repo): baselines, environment gotchas, ticket state, lessons.
    Every subagent prompt points at it.
-5. **Entry point** — if you are resuming a pass, start from its handoff doc
+6. **Entry point** — if you are resuming a pass, start from its handoff doc
    ([`templates/handoff.md`](templates/handoff.md)); confirm its repo / tracker / queue state before
    building.
 
@@ -99,11 +108,17 @@ the measurement axis Matt's review doesn't have.
 5. **Cumulative gate-verify** — re-run [`prompts/gate-verify.md`](prompts/gate-verify.md) at the fold
    HEAD (pre-merge), trusting nothing. *Done when:* the cumulative `GATE<NN>.md` verdict is PASS. On
    FAIL the ticket returns to the fold (step 4); the merge only ever runs on a PASS.
+   **Green-at-merge (parallel landings):** when builders run in parallel, verify the suite on the
+   POST-MERGE tree (merge into a scratch worktree if the real branch must stay clean). A seam a
+   merge opens gets its fix folded forward BEFORE the next merge lands — no tag may ever point at
+   a red tree; a red landing is a process failure, not a follow-up commit.
 6. **Merge** `--no-ff` into the pass branch with a big factual message via `-F <file>` (UTF-8
    **without BOM**): per-commit narrative, gates with numbers, review verdicts, rulings. See
    [`templates/merge-message.md`](templates/merge-message.md).
 7. **Derived-artifact chore** — rebuild the graphify graph if the merge didn't fire the hook.
-8. **Annotated tag** `step/<NN>-<slug>` ON THE MERGE COMMIT (not the chore).
+8. **Annotated tag** `step/<NN>-<slug>` ON THE MERGE COMMIT (not the chore). `<NN>` is the
+   **landing sequence number**, not the ticket number — parallel builders land out of ticket order,
+   and the tag series must read chronologically. Put the ticket number in the tag message.
 9. **Push** the branch + tag, then update the notes file's baselines and ticket state.
 
 Protected branches (`main`/`develop`) advance only through the owner's MR.
@@ -171,6 +186,13 @@ full build or review pass is spent — start the next round fresh.
 
 - Closing summary table: ticket → merge SHA → tag → review verdicts → notable catches.
 - Final baselines recorded; the **register** handed to the owner.
+- **Epic-review aid — execute the recorded decision** (Precondition 3): if the owner pre-approved
+  the rebuild, run the sibling playbook **`ordered-review-rebuild`** NOW (right after the queue
+  closes, while AFK) and hand the owner the review branch with the closing table; if they declined,
+  present the cheap view — per-theme feature bundles via `git diff <pass-base>..<tip> -- <theme
+  paths>` (the notes file's collision map gives the theme groups). No recorded decision (older
+  pass): ask now, with a recommendation, and act on the answer. The rebuild stays an escape hatch
+  — green-at-merge + landing-sequence tags (§ Per-ticket loop) are what keep it unnecessary.
 - Ask the owner to run the `retro` skill on the pass; the register is its input.
 - Owner-only actions listed explicitly: open the one MR to trunk; rebase stale sibling branches
   against the absorbed trunk.
