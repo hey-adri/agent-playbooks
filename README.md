@@ -9,9 +9,19 @@ never hardcoded.
 - **[`run-ticket-queue`](run-ticket-queue/SKILL.md)** — run an owner-decided queue of tickets to
   merged and tagged, unattended. An orchestrator dispatches a builder per ticket, then a review round
   (Matt Pocock's `code-review` — Standards + Spec — run alongside a gate-verify sub-agent), folds the
-  findings, re-verifies, merges `--no-ff`, tags the merge, and keeps a register of non-blocking
-  findings for pass-end cleanup. The owner opens one MR when the pass closes. User-invoked
-  (`disable-model-invocation: true`): a heavyweight, owner-driven flow you start by name.
+  findings, re-verifies, merges `--no-ff`, tags the merge (landing-sequence tags; green-at-merge:
+  no tag ever points at a red tree), and keeps a register of non-blocking findings for pass-end
+  cleanup. Before going AFK it also asks the owner once whether the pass justifies a post-pass
+  review rebuild (see below), with the orchestrator's recommendation as the default. The owner opens
+  one MR when the pass closes. User-invoked (`disable-model-invocation: true`): a heavyweight,
+  owner-driven flow you start by name.
+- **[`ordered-review-rebuild`](ordered-review-rebuild/SKILL.md)** — the escape hatch for epic
+  review: rebuild a finished pass into a theme-ordered **review branch** — one squashed commit per
+  ticket, every commit suite-green, final tree byte-identical to the source tip, `rev/*` tags.
+  Per-theme sequential builder, hard gates, and the landing decision (merge the rebuild vs keep the
+  original) reserved to the owner; nothing pushes without their word. Usually unnecessary when
+  green-at-merge and landing-sequence tags are in force; decided pre-AFK by run-ticket-queue's
+  precondition 3, or invoked standalone on any messy branch. User-invoked.
 
 ### Dependencies (checked at pass start)
 
@@ -34,20 +44,21 @@ plus graphify.
 ## Installing
 
 OpenCode discovers skills in `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`, and
-a project's `.opencode/skills` / `.agents/skills`. To make `run-ticket-queue` available:
+a project's `.opencode/skills` / `.agents/skills`. To make these skills available:
 
-- clone this repo into `~/.config/opencode/skills/` (so it lands at
-  `~/.config/opencode/skills/agent-playbooks/run-ticket-queue/SKILL.md`), **or**
+- clone this repo into `~/.config/opencode/skills/` (so they land at
+  `~/.config/opencode/skills/agent-playbooks/<skill>/SKILL.md`), **or**
 - point any project's `opencode.jsonc` at a checkout:
 
   ```jsonc
   { "skills": ["~/shared/agent-playbooks"] }
   ```
 
-Invoke it by name — `@run-ticket-queue`, or the skill tool with that ID.
+Invoke by name — `@run-ticket-queue`, `@ordered-review-rebuild`, or the skill tool with that ID.
 
 ## Layout
 
-Each skill is one directory: `SKILL.md` (the loop the agent runs), `SETUP.md` (its dependency check),
-`prompts/` (parameterized dispatch skeletons), and `templates/` (evidence and artifact scaffolds).
-`SKILL.md` points at them and never inlines them, so the always-loaded surface stays small.
+Each skill is one directory: `SKILL.md` (the loop the agent runs), optional `SETUP.md` (its
+dependency check), `prompts/` (parameterized dispatch skeletons), and `templates/` (evidence and
+artifact scaffolds). `SKILL.md` points at them and never inlines them, so the always-loaded surface
+stays small.
