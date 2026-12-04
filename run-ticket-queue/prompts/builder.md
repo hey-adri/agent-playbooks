@@ -28,6 +28,11 @@ GATES (run before each commit and at HEAD): {type-check cmd → 0} · {test cmd 
 exact sums vs baseline, sanctioned flake remedy} · {cite-multiset method vs baseline} · {file fence:
 the expected changed-file set} · pins zero-diff by expectation.
 
+Measure the BASE first and let measured numbers govern — numbers quoted in your dispatch are hints,
+and a hint that differs from the measurement is a finding for your report, not a target. Capture
+suite output through a file (`cmd /c "<cmd> > log 2>&1"` on Windows — PowerShell pipes buffer until
+the process exits), and run the type-check and the suite sequentially, never concurrently.
+
 CONTEXT RULE: cap 260k; at ~70% weigh finishing without crossing 80%; if not, or at 80%: stop at a
 green commit boundary, write `HANDOFF-{N}-builder-part{P}.md` (done / pending / decisions / next) to
 the temp folder, and report it.

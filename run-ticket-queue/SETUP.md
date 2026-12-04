@@ -83,6 +83,29 @@ That records the issue tracker, the triage label vocabulary, and the domain-doc 
 and differ by machine). Confirm with `graphify update .` that `graphify-out/graph.json` builds. In CI
 or environments without the CLI, set `GRAPHIFY_SKIP_HOOK=1`.
 
+## Worktree lifecycle (builder/GV scratch trees)
+
+Cut: `git worktree add <temp>\worktrees\wt-<NN>-<slug> -b sweep-<NN>-<slug> <pass-tip>`; give it deps
+without an install — `cmd /c mklink /J <wt>\node_modules <complete-tree>\node_modules` — and copy the
+env file (`.env.local`). Builders never install.
+
+Remove (the SOP — a junction is a link, and recursive tools follow it into the real tree):
+
+```powershell
+# 1. verify: porcelain empty AND branch tip is an ancestor of the pass tip
+(Get-Item "<wt>\node_modules" -Force).Delete()   # unlink the junction AS A LINK - never -Recurse
+git -C <main> worktree remove --force <wt>
+git -C <main> worktree prune
+```
+
+## Windows capture gotcha
+
+PowerShell pipes buffer a native command's output until the process exits — a long `npm test` through
+`| Tee-Object`/`| Select-Object` can swallow the whole run and time out blind. Capture through a file
+instead: `cmd /c "npm test > %TEMP%\run.log 2>&1"`, then read the log; corroborate exits from log
+bodies (cmd expands `%ERRORLEVEL%` at parse time inside one line). Run the type-check and the suite
+sequentially; keep at most ~3 concurrent suite runners on a shared box.
+
 ## Rule
 
 Do not proceed past § 0 until every required skill reports `ok` and graphify passes its check. Name

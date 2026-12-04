@@ -19,6 +19,11 @@ fence: changed set == expected, goldens/snapshots/lockfile untouched} · pin fil
 expectation · {structural metric, e.g. cycle count, on a FRESH extract — not the committed index} ·
 encoding clean (`git diff --check`).
 
+Capture suite output through a file (`cmd /c "<cmd> > log 2>&1"` on Windows — PowerShell pipes
+buffer until the process exits), corroborate exits from log bodies, and run the type-check and the
+suite sequentially. Scratch worktrees: junction the deps in, and remove them per the SETUP.md SOP —
+the junction is unlinked as a link before `git worktree remove`.
+
 CONTEXT RULE: cap 260k; at ~70% weigh finishing without crossing 80%; if not, or at 80%: stop at a
 read-only checkpoint, write `HANDOFF-{N}-GV-part{P}.md` and report it.
 

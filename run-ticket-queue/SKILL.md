@@ -113,13 +113,21 @@ the measurement axis Matt's review doesn't have.
    merge opens gets its fix folded forward BEFORE the next merge lands — no tag may ever point at
    a red tree; a red landing is a process failure, not a follow-up commit.
 6. **Merge** `--no-ff` into the pass branch with a big factual message via `-F <file>` (UTF-8
-   **without BOM**): per-commit narrative, gates with numbers, review verdicts, rulings. See
+   **without BOM**): per-commit narrative, gates with numbers, review verdicts, rulings. Merge the
+   **branch** (`git merge --no-ff sweep-<NN>-<slug>`) so the tip is what review verified — SHAs
+   quoted in reports are for the record, never merge arguments. See
    [`templates/merge-message.md`](templates/merge-message.md).
 7. **Derived-artifact chore** — rebuild the graphify graph if the merge didn't fire the hook.
 8. **Annotated tag** `step/<NN>-<slug>` ON THE MERGE COMMIT (not the chore). `<NN>` is the
    **landing sequence number**, not the ticket number — parallel builders land out of ticket order,
    and the tag series must read chronologically. Put the ticket number in the tag message.
 9. **Push** the branch + tag, then update the notes file's baselines and ticket state.
+
+Steps 6–9 together are a **landing**, and a landing must be resumable: an interrupted landing is
+re-run, not redone. Before each sub-step check whether it already happened — merge: `HEAD^2` is the
+ticket tip; tag: `git tag -l step/<NN>-*`; push: remote tip equals local; tracker note: the note id
+is in the notes file — and skip what landed. Record each sub-step's completion in the notes file the
+moment it completes.
 
 Protected branches (`main`/`develop`) advance only through the owner's MR.
 
@@ -200,10 +208,13 @@ full build or review pass is spent — start the next round fresh.
 
 ## Files
 
-- [`SETUP.md`](SETUP.md) — the dependency check (Matt skills + graphify) and setup guidance.
+- [`SETUP.md`](SETUP.md) — the dependency check (Matt skills + graphify), setup guidance, the
+  worktree lifecycle SOP, and the Windows capture gotcha.
 - [`prompts/`](prompts/) — parameterized dispatch skeletons: builder, review, gate-verify, fold.
 - [`templates/`](templates/) — evidence and artifacts: BUILD / GATE / SPEC / STANDARDS, register
   entry, merge message, entry-point handoff, mid-session handoff, orchestrator notes.
+- [`scripts/post-note.mjs`](scripts/post-note.mjs) — posts an ASCII note body file to a GitLab
+  issue (the tracker bookkeeping of a landing).
 
 ## Optional: enforcement plugin
 
