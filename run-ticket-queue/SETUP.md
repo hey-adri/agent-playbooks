@@ -23,6 +23,11 @@ pass; a `MISS` on `grilling` or `domain-modeling` does.
 **graphify.** The CLI, a committed `graphify-out/graph.json`, and the merge-driver + hooks. The
 structural gate (import-SCC count) and the post-merge derived-artifact rebuild both depend on it.
 
+**Repo a11y audit skill (optional).** A UI-facing repo may carry a domain audit skill (e.g.
+Silice's `a11y-audit`). When present, the review round adds an **a11y axis** to tickets that change
+frontend behaviour (SKILL.md § loop step 3). Its absence never blocks a pass — UI tickets simply
+review without the axis.
+
 ## Check
 
 Skills are discovered from `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`, and a
@@ -60,6 +65,9 @@ foreach ($s in $names) {
 graphify --version; Test-Path graphify-out/graph.json
 git config merge.graphify.driver; git config core.hooksPath
 ```
+
+Probe the optional a11y audit skill with the same loop under its own name (e.g. `a11y-audit`): a
+`MISS` there is informational — the axis is off — never "not set up."
 
 Treat a `MISS` line, a failed `graphify --version`, a missing `graph.json`, or an empty
 `merge.graphify.driver` as "not set up."

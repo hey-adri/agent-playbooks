@@ -41,6 +41,10 @@ The skill's step 0 checks both are installed and, if not, stops and walks the ow
 project that has these two things wired up — the same setup Matt's `implement-spec` flow assumes,
 plus graphify.
 
+Optionally the queue also composes **a repo a11y audit skill** (e.g. Silice's `a11y-audit`): when
+the repo carries one, the review round adds an **a11y axis** to tickets that change frontend
+behaviour — the orchestrator judges per ticket, and the skill's absence never blocks a pass.
+
 ## Installing
 
 OpenCode discovers skills in `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills`, and

@@ -84,11 +84,13 @@ All subagents start from fresh context; the orchestrator stays light.
 | **Orchestrator** (you) | Owns queue, worktrees, prompts, merges/tags/pushes, register, notes file. Reads only report summaries + evidence paths. | Edits product code; stacks follow-up rounds on an exhausted subagent session. |
 | **Builder** (1/ticket) | Works in its own worktree off the pass-branch tip. Builds behaviour changes via the `tdd` skill; commits locally, self-runs gates, writes `BUILD<NN>.md`. | Pushes; touches other worktrees; runs dependency installs; reports more than ~15 lines. |
 | **`code-review`** (Matt's skill, 1/ticket) | The two-axis review of the ticket diff — **Standards** (repo `CODING_STANDARDS.md`/`CONTRIBUTING.md` + the code-smell baseline) and **Spec** (faithful to the ticket/brief). Two parallel fresh sub-agents, reported side by side. The Spec axis also adjudicates the builder's rulings (accept/reject each, with reason). | Re-litigates owner-settled decisions; edits; reranks findings across the two axes. |
+| **A11y axis** (repo audit skill, UI tickets only) | Loads the repo's a11y audit skill and audits the diff's reach — the changed components driven into their interactive states. Findings carry the skill's own severity; its blocking tier is HARD. | Edits; runs a full page-type campaign; invents severity the skill doesn't define. |
 | **GV — gate-verify** (review + cumulative) | Independently RE-MEASURES every gate at HEAD; trusts no builder claim; re-runs the pins at the pre-move commit. Writes `GATE<NN>.md`. | Edits or commits anything; writes evidence into the worktree (temp folder only). |
 
 The review round runs `code-review` (its two axes) **in parallel with** the GV sub-agent — three
-review sub-agents total, two of them Matt's. `code-review` carries the code-quality brain; GV adds
-the measurement axis Matt's review doesn't have.
+review sub-agents total, two of them Matt's; UI tickets add a fourth, the a11y axis (loop step 3).
+`code-review` carries the code-quality brain; GV adds the measurement axis Matt's review doesn't
+have.
 
 ## Per-ticket loop
 
@@ -100,7 +102,11 @@ the measurement axis Matt's review doesn't have.
 3. **Review round** — call `code-review` on the ticket diff (Standards + Spec), and run the GV
    sub-agent in parallel. Adjudicate the builder's rulings in the Spec axis. Dispatch
    [`prompts/review.md`](prompts/review.md) and [`prompts/gate-verify.md`](prompts/gate-verify.md).
-   *Done when:* `SPEC<NN>.md`, `STANDARDS<NN>.md`, `GATE<NN>.md` exist and each verdict is stated.
+   **A11y axis:** first judge whether the ticket changes frontend behaviour (the notes file's UI
+   surface decides); if it does and the repo carries an a11y audit skill, dispatch
+   [`prompts/a11y-audit.md`](prompts/a11y-audit.md) in the same round and record the judgement in
+   the notes file. *Done when:* `SPEC<NN>.md`, `STANDARDS<NN>.md`, `GATE<NN>.md` exist and each
+   verdict is stated, plus `A11Y<NN>.md` whenever the axis fired.
 4. **Fold** = ONE additional commit by the same builder addressing all findings; anything skipped
    states why. Settle reviewer conflicts by **measuring** (both can be right under different
    metrics — state both), never by voting. Dispatch [`prompts/fold.md`](prompts/fold.md). *Done
@@ -204,15 +210,17 @@ full build or review pass is spent — start the next round fresh.
 - Ask the owner to run the `retro` skill on the pass; the register is its input.
 - Owner-only actions listed explicitly: open the one MR to trunk; rebase stale sibling branches
   against the absorbed trunk.
-- During the pass, audits stay frozen — new findings go to the register, not a re-run.
+- During the pass, audits stay frozen — new findings go to the register, not a re-run. (The review
+  round's a11y axis audits the diff only — never a campaign re-run.)
 
 ## Files
 
 - [`SETUP.md`](SETUP.md) — the dependency check (Matt skills + graphify), setup guidance, the
   worktree lifecycle SOP, and the Windows capture gotcha.
-- [`prompts/`](prompts/) — parameterized dispatch skeletons: builder, review, gate-verify, fold.
-- [`templates/`](templates/) — evidence and artifacts: BUILD / GATE / SPEC / STANDARDS, register
-  entry, merge message, entry-point handoff, mid-session handoff, orchestrator notes.
+- [`prompts/`](prompts/) — parameterized dispatch skeletons: builder, review, a11y-audit,
+  gate-verify, fold.
+- [`templates/`](templates/) — evidence and artifacts: BUILD / GATE / SPEC / STANDARDS / A11Y,
+  register entry, merge message, entry-point handoff, mid-session handoff, orchestrator notes.
 - [`scripts/post-note.mjs`](scripts/post-note.mjs) — posts an ASCII note body file to a GitLab
   issue (the tracker bookkeeping of a landing).
 
