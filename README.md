@@ -15,6 +15,12 @@ never hardcoded.
   review rebuild (see below), with the orchestrator's recommendation as the default. The owner opens
   one MR when the pass closes. User-invoked (`disable-model-invocation: true`): a heavyweight,
   owner-driven flow you start by name.
+- **[`a11y-audit-template`](a11y-audit-template/SKILL.md)** — the seed for a repo-local a11y audit
+  skill: the four-phase audit procedure (in-state axe scan, keyboard walk + SR pass, severity-first
+  fix, evidence report + evidence-shaped tickets), generalized from the Silice wave with every
+  project-specific part opened as a calibration slot. Port it into a UI repo, fill the slots, rename
+  to `a11y-audit` — the calibrated Silice instance is the worked example. User-invoked: a seed you
+  port by name; the calibrated repo copy is what fires in a project.
 - **[`ordered-review-rebuild`](ordered-review-rebuild/SKILL.md)** — the escape hatch for epic
   review: rebuild a finished pass into a theme-ordered **review branch** — one squashed commit per
   ticket, every commit suite-green, final tree byte-identical to the source tip, `rev/*` tags.
@@ -43,7 +49,8 @@ plus graphify.
 
 Optionally the queue also composes **a repo a11y audit skill** (e.g. Silice's `a11y-audit`): it
 drives the review round's **a11y axis** on frontend-behaviour tickets (SKILL.md § loop step 3), and
-can produce the queue itself as a pre-pass audit campaign (SKILL.md § precondition 2).
+can produce the queue itself as a pre-pass audit campaign (SKILL.md § precondition 2). Repos
+without one seed it from [`a11y-audit-template`](a11y-audit-template/SKILL.md).
 
 ## Installing
 
@@ -58,7 +65,8 @@ a project's `.opencode/skills` / `.agents/skills`. To make these skills availabl
   { "skills": ["~/shared/agent-playbooks"] }
   ```
 
-Invoke by name — `@run-ticket-queue`, `@ordered-review-rebuild`, or the skill tool with that ID.
+Invoke by name — `@run-ticket-queue`, `@ordered-review-rebuild`, `@a11y-audit-template`, or the
+skill tool with that ID.
 
 ## Layout
 

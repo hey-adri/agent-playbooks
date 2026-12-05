@@ -15,7 +15,9 @@ campaign.
 
 - Findings carry the skill's own severity and evidence basis; its blocking tier is **HARD** (the
   fold must address it); MINORs fold when cheap, else register, per the usual rule.
-- You review, you don't fix: no edits, no commits.
+- You review, you don't fix and you don't ticket: no edits, no commits, no
+  tracker filings — findings enter the fold and the register; ticketing
+  belongs to the campaign's Diff phase.
 - Report → `A11Y{NN}.md` (shape: `templates/A11Y.md`) to `{temp dir}`, never the worktree.
 
 CONTEXT RULE (carry into the sub-agent): cap 260k; at ~70% weigh finishing without crossing 80%;

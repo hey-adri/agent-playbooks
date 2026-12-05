@@ -27,8 +27,8 @@ structural gate (import-SCC count) and the post-merge derived-artifact rebuild b
 Silice's `a11y-audit`). It serves twice: the review round's **a11y axis** on tickets that change
 frontend behaviour (SKILL.md § loop step 3), and a pre-pass audit campaign whose ticketed findings
 fill the queue (SKILL.md § precondition 2). Its absence never blocks a pass. A UI repo facing its
-first campaign ports an existing audit skill — Silice's is the calibration reference — recalibrated
-to its own AT matrix, severity examples, component inventory and harness seams.
+first campaign ports this playbook's [`a11y-audit-template`](../a11y-audit-template/SKILL.md):
+fill its calibration slots, then rename it `a11y-audit`.
 
 ## Check
 
