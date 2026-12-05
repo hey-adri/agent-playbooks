@@ -23,10 +23,12 @@ pass; a `MISS` on `grilling` or `domain-modeling` does.
 **graphify.** The CLI, a committed `graphify-out/graph.json`, and the merge-driver + hooks. The
 structural gate (import-SCC count) and the post-merge derived-artifact rebuild both depend on it.
 
-**Repo a11y audit skill (optional).** A UI-facing repo may carry a domain audit skill (e.g.
-Silice's `a11y-audit`). When present, the review round adds an **a11y axis** to tickets that change
-frontend behaviour (SKILL.md § loop step 3). Its absence never blocks a pass — UI tickets simply
-review without the axis.
+**Repo a11y audit skill (optional).** A UI-facing repo may carry its own a11y audit skill (e.g.
+Silice's `a11y-audit`). It serves twice: the review round's **a11y axis** on tickets that change
+frontend behaviour (SKILL.md § loop step 3), and a pre-pass audit campaign whose ticketed findings
+fill the queue (SKILL.md § precondition 2). Its absence never blocks a pass. A UI repo facing its
+first campaign ports an existing audit skill — Silice's is the calibration reference — recalibrated
+to its own AT matrix, severity examples, component inventory and harness seams.
 
 ## Check
 
@@ -67,10 +69,10 @@ git config merge.graphify.driver; git config core.hooksPath
 ```
 
 Probe the optional a11y audit skill with the same loop under its own name (e.g. `a11y-audit`): a
-`MISS` there is informational — the axis is off — never "not set up."
+`MISS` there is informational — the axis is off.
 
-Treat a `MISS` line, a failed `graphify --version`, a missing `graph.json`, or an empty
-`merge.graphify.driver` as "not set up."
+Treat a `MISS` from the required roster, a failed `graphify --version`, a missing `graph.json`, or
+an empty `merge.graphify.driver` as "not set up."
 
 ## Set up what's missing
 

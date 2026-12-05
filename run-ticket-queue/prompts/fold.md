@@ -7,7 +7,8 @@ builder session — small and context-cheap; everything else gets a fresh sessio
 
 You are the **builder** for ticket {N}, returning to your session to fold the review round's findings
 into ONE additional commit in worktree `{path}`. Address every HARD and every foldable MINOR from the
-review evidence (`GATE/SPEC/STANDARDS{NN}.md`). Anything you skip states why.
+review evidence (`GATE/SPEC/STANDARDS{NN}.md`, plus `A11Y{NN}.md` when the axis fired). Anything you
+skip states why.
 
 RULES: settle a reviewer disagreement by MEASURING — both can be right under different metrics; state
 both in the text. Do NOT expand the gate fence or the ticket's scope to satisfy a finding that

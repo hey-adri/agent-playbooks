@@ -26,7 +26,8 @@ Gates (builder + independent GV re-run): {type-check 0}; {suite} {suites}/{tests
 snapshots/lockfile untouched; {structural metric re-computed on a fresh extract}.
 
 Review: GV {n}/{n} PASS + cumulative. SPEC {HARD} HARD / {MINOR} MINOR - {one line}. STANDARDS
-{HARD} HARD / {MINOR} MINOR - {one line}. All foldable MINORs folded; {register entries} logged.
+{HARD} HARD / {MINOR} MINOR - {one line}. A11Y {HARD} HARD / {MINOR} MINOR - {one line, or "axis
+off"}. All foldable MINORs folded; {register entries} logged.
 ```
 
 Draft the message while the cumulative GV runs; fill the merge SHA in at merge time. Self-check the

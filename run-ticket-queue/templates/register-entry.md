@@ -10,6 +10,8 @@ file named in the notes file.
 `{letter}` increments per ticket (a, b, …). Classes:
 
 - **audit correction** — a prior audit's claim was wrong; record the corrected truth.
+- **a11y finding** — non-blocking finding from the a11y axis, carried at the audit skill's severity
+  tier.
 - **hygiene candidate** — rename / reformat / cleanup, worth doing when the file is next touched.
 - **test gap** — behaviour the current brief deliberately didn't pin.
 - **infra root-cause** — a tooling / flake cause found while measuring (e.g. a cache race).

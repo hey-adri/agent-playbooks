@@ -9,8 +9,9 @@ prompt points here. Append as lessons land.
 - Install / deps: which tree to junction into sweep worktrees; the no-install rule.
 - Encoding traps (e.g. a shell that ANSI-decodes on read; a BOM added by a file-write command).
 - Derived-artifact hook: does it fire on commits? on merges? the chore-commit remedy.
-- A11y audit skill: {name / none}; UI surface: {paths that count as frontend behaviour} — recorded
-  once; the per-ticket axis judgement lands in Ticket state.
+- A11y audit skill: {name / none}; UI surface: {paths that count as frontend behaviour, plus
+  anything observable in the browser} — recorded once; the per-ticket axis judgement opens the
+  Ticket-state line at dispatch.
 
 ## Design record (grilling — precondition 1)
 - Mode: {with docs (`grilling` + `domain-modeling`) / without docs (`grilling` only)} — {why;
@@ -32,7 +33,8 @@ prompt points here. Append as lessons land.
 
 ## Ticket state
 - Ticket {N} {DONE / …}: merged `{sha}` + chore `{sha}`, tag `step/{NN}-{slug}` pushed. Review: {GV
-  n/n, SPEC nH/nM, STANDARDS nH/nM, A11Y {fired nH/nM / skipped non-UI}} — all folded. New
+  n/n, SPEC nH/nM, STANDARDS nH/nM, A11Y {fired nH/nM / skipped non-UI / skipped no-skill}} — all
+  folded. New
   baseline: {…}. {register entries}.
 
 ## Lessons / prompt hygiene

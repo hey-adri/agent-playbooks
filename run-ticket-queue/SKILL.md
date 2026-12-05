@@ -53,7 +53,9 @@ the repo's **graphify** graph. Before any ticket, verify both are present; if ei
    fresh session is a single go/no-go confirmation of that record. Builders never re-litigate
    settled semantics.
 2. **Queue produced and owner-ordered.** The owner produces it with `to-spec` + `to-tickets` (a
-   feature), or `improve-codebase-architecture` → grill → `to-tickets` (a refactor pass). Each ticket
+   feature), `improve-codebase-architecture` → grill → `to-tickets` (a refactor pass), or a pre-pass
+   audit campaign — the repo's a11y audit skill (e.g. `a11y-audit`) run over the page types, its
+   findings ticketed (a remediation pass). Each ticket
    = one spec line: scope, target files, rulings inline. A big ticket carries a **brief** (design doc)
    as its FIRST commit — the owner reviews briefs inline, no separate approval round.
 3. **Rebuild decision — asked BEFORE going AFK.** With the queue ordered, the orchestrator weighs
@@ -84,7 +86,7 @@ All subagents start from fresh context; the orchestrator stays light.
 | **Orchestrator** (you) | Owns queue, worktrees, prompts, merges/tags/pushes, register, notes file. Reads only report summaries + evidence paths. | Edits product code; stacks follow-up rounds on an exhausted subagent session. |
 | **Builder** (1/ticket) | Works in its own worktree off the pass-branch tip. Builds behaviour changes via the `tdd` skill; commits locally, self-runs gates, writes `BUILD<NN>.md`. | Pushes; touches other worktrees; runs dependency installs; reports more than ~15 lines. |
 | **`code-review`** (Matt's skill, 1/ticket) | The two-axis review of the ticket diff — **Standards** (repo `CODING_STANDARDS.md`/`CONTRIBUTING.md` + the code-smell baseline) and **Spec** (faithful to the ticket/brief). Two parallel fresh sub-agents, reported side by side. The Spec axis also adjudicates the builder's rulings (accept/reject each, with reason). | Re-litigates owner-settled decisions; edits; reranks findings across the two axes. |
-| **A11y axis** (repo audit skill, UI tickets only) | Loads the repo's a11y audit skill and audits the diff's reach — the changed components driven into their interactive states. Findings carry the skill's own severity; its blocking tier is HARD. | Edits; runs a full page-type campaign; invents severity the skill doesn't define. |
+| **A11y axis** (repo a11y audit skill, UI tickets only) | Audits the diff's reach via the repo's a11y audit skill; blocking findings are HARD. | Edits; runs a full page-type campaign; invents severity the skill doesn't define. |
 | **GV — gate-verify** (review + cumulative) | Independently RE-MEASURES every gate at HEAD; trusts no builder claim; re-runs the pins at the pre-move commit. Writes `GATE<NN>.md`. | Edits or commits anything; writes evidence into the worktree (temp folder only). |
 
 The review round runs `code-review` (its two axes) **in parallel with** the GV sub-agent — three
@@ -102,8 +104,9 @@ have.
 3. **Review round** — call `code-review` on the ticket diff (Standards + Spec), and run the GV
    sub-agent in parallel. Adjudicate the builder's rulings in the Spec axis. Dispatch
    [`prompts/review.md`](prompts/review.md) and [`prompts/gate-verify.md`](prompts/gate-verify.md).
-   **A11y axis:** first judge whether the ticket changes frontend behaviour (the notes file's UI
-   surface decides); if it does and the repo carries an a11y audit skill, dispatch
+   **a11y axis:** first judge whether the ticket changes frontend behaviour (the notes file's UI
+   surface decides — paths plus anything observable in the browser); if it does and the repo carries
+   an a11y audit skill, dispatch
    [`prompts/a11y-audit.md`](prompts/a11y-audit.md) in the same round and record the judgement in
    the notes file. *Done when:* `SPEC<NN>.md`, `STANDARDS<NN>.md`, `GATE<NN>.md` exist and each
    verdict is stated, plus `A11Y<NN>.md` whenever the axis fired.
@@ -185,7 +188,7 @@ mid-ticket fence expansion.
 ## Context budget and handoffs
 
 Carry this rule into every subagent prompt — verbatim for the builder, review, and fold; the
-gate-verify variant stops at a read-only checkpoint instead of a commit boundary:
+gate-verify and a11y variants stop at a read-only checkpoint instead of a commit boundary:
 
 > Cap 260k. At ~70% weigh whether you can finish without crossing 80%. If not, or at 80%: stop at a
 > green commit boundary, write `HANDOFF-<ticket>-<role>-part<N>.md` (done / pending / decisions /
@@ -210,8 +213,8 @@ full build or review pass is spent — start the next round fresh.
 - Ask the owner to run the `retro` skill on the pass; the register is its input.
 - Owner-only actions listed explicitly: open the one MR to trunk; rebase stale sibling branches
   against the absorbed trunk.
-- During the pass, audits stay frozen — new findings go to the register, not a re-run. (The review
-  round's a11y axis audits the diff only — never a campaign re-run.)
+- During the pass, audits stay frozen — new findings go to the register, not a re-run. (The a11y
+  axis is diff-scoped — loop step 3.)
 
 ## Files
 
