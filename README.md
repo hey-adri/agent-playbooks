@@ -16,11 +16,13 @@ never hardcoded.
   one MR when the pass closes. User-invoked (`disable-model-invocation: true`): a heavyweight,
   owner-driven flow you start by name.
 - **[`a11y-audit-template`](a11y-audit-template/SKILL.md)** — the seed for a repo-local a11y audit
-  skill: the four-phase audit procedure (in-state axe scan, keyboard walk + SR pass, severity-first
-  fix, evidence report + evidence-shaped tickets), generalized from the Silice wave with every
-  project-specific part opened as a calibration slot. Port it into a UI repo, fill the slots, rename
-  to `a11y-audit` — the calibrated Silice instance is the worked example. User-invoked: a seed you
-  port by name; the calibrated repo copy is what fires in a project.
+  skill: the four-phase audit procedure (in-state axe scan, keyboard walk, AT pass where declared,
+  severity-first fix, evidence report + evidence-shaped tickets), generalized from the Silice wave
+  and hardened by the RetractBase campaign, with every project-specific part opened as a
+  calibration slot — including `{axes}`, the declared evidence axes that define what "green" may
+  claim (an axis scoped out becomes a human-checklist backlog, never a conformance claim). Port it
+  into a UI repo, fill the slots, rename to `a11y-audit`, and keep calibrating it at every wave
+  close. User-invoked: a seed you port by name; the calibrated repo copy is what fires in a project.
 - **[`ordered-review-rebuild`](ordered-review-rebuild/SKILL.md)** — the escape hatch for epic
   review: rebuild a finished pass into a theme-ordered **review branch** — one squashed commit per
   ticket, every commit suite-green, final tree byte-identical to the source tip, `rev/*` tags.

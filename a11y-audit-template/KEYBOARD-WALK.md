@@ -10,10 +10,15 @@ Shared steps, run before the per-page-type expectations below:
 1. **Entry**: Tab from the URL bar. The first stop must be the skip link;
    record the full tab order and compare it against visual/DOM order.
 2. **Log per stop**: expected vs actual, WCAG SC id, screenshot or short clip.
-   A finding is only confirmed when reproduced twice.
+   A finding is only confirmed when reproduced twice — and reproduce with
+   **trusted key events**: programmatic `el.focus()` fails `:focus-visible`
+   and fakes broken focus UI. Probe what the library actually decorates
+   (the described node may be a wrapper, not the control).
 3. **Composite widgets count as one tab stop** (grid, tabs, listbox, slider,
    toolbar): arrows move inside, Tab leaves. Count the stops — more than one
-   stop inside a composite is a finding.
+   stop inside a composite is a finding. Exactly one is **conformance, not
+   breakage**: when a composite looks dead to a Tab-based probe, verify
+   exposure from the accessibility tree before filing.
 
 Each page-type section enumerates the same five dimensions: **reachable
 set**, **tab order**, **traps**, **focus visibility**, **Escape behavior**.

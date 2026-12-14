@@ -50,7 +50,11 @@ keyboard/SR behavior without walk or AT evidence (see SEVERITY.md).
 - **Cannot prove**: what the screen reader *says* — announcement order and
   wording, engine differences (NVDA vs VoiceOver heuristics), browse/focus
   mode flips, timing. A perfect tree can still announce garbage; snapshots
-  are proxies, never AT passes.
+  are proxies, never AT passes. Nor **production behaviour**: a render
+  harness skips the serialization and prerender paths (props that pass
+  every jsdom test can break the production build), and it models remounts
+  that real timing defeats — focus-restoration pins are necessary, not
+  sufficient, and the production build is its own evidence tier.
 
 ### Accessible name and role assertions
 
@@ -79,6 +83,12 @@ your platform mix:
 pass in NVDA+Chrome says nothing about VoiceOver+Safari. Record SR + browser
 + version on every finding and every checklist sign-off.
 
+Where the AT axis is **scoped out** (no AT installed, owner ruling), the
+discipline is declaration, not silence: every report names the axes actually
+exercised ("green = axe + keyboard-walk + review-verified"), the AT items
+live on as a human-checklist backlog, and no artifact ever reads as AT
+conformance. Absence of AT evidence is not AT evidence.
+
 Checklist evidence attached to a ticket = what was heard (verbatim
 announcement), the combo + versions, the page state, and pass/fail per item.
 Real AT passes are never replaced by axe output, at any checkpoint.
@@ -88,6 +98,23 @@ Real AT passes are never replaced by axe output, at any checkpoint.
 - No adding `aria-hidden` to silence a finding; no excluding whole
   containers from axe runs to green the baseline (the ratchet may only
   shrink by *fixing*).
+- Evidence is the **accessibility tree and node absence**, not styling or
+  the tab sequence: exposure probes read the tree (roving tabindex
+  legitimately shows one tab stop), and dismissal is proven by the node
+  being **absent** from the DOM — visibility styling keeps exited children
+  mounted and in the tree.
+- Keyboard tests and probes dispatch at the **focused element**, never at
+  `document` — delegation and modal `stopPropagation` mean a
+  `document`-dispatched event travels a path no real keypress takes, and
+  the test goes green on dead code. Focus-triggered UI gets **trusted key
+  input**; `el.focus()` fails `:focus-visible` and fakes broken widgets.
+  Probe what the library actually decorates, not what its docs suggest.
+- Report **measured numbers only**: a count needs a fresh run on the
+  current build, labeled with the build it ran on.
+- An owner override of a conformance claim (a token declared decorative)
+  **re-pins, never deletes**: the claim is withdrawn, the pinning test
+  re-pinned to the chosen value with the measured ratio documented in the
+  test. Coverage of the decision survives the decision.
 - No "fully compliant"/"accessible" claims — report per-SC results with
   evidence bases and the sampled scope, per WCAG-EM.
 - A fix ticket closes only with its confirming evidence attached: the
