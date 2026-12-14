@@ -138,6 +138,12 @@ ticket tip; tag: `git tag -l step/<NN>-*`; push: remote tip equals local; tracke
 is in the notes file — and skip what landed. Record each sub-step's completion in the notes file the
 moment it completes.
 
+State-changing git commands (`merge`, `tag`, `push`, `checkout --`, `worktree remove`) always run as
+`git -C <absolute worktree path> …` — never from the shell's cwd, which a failed `cd` or a `;`-chain
+can silently retarget at another repo (near-miss: a stack-repo push landing in a frontend checkout,
+survived only because the refspec matched nothing). Before a push or a tag, assert the target:
+`git -C <path> rev-parse --show-toplevel` and `git -C <path> remote get-url origin`.
+
 Protected branches (`main`/`develop`) advance only through the owner's MR.
 
 ## Gates (re-measured every ticket)

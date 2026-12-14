@@ -103,10 +103,19 @@ Remove (the SOP — a junction is a link, and recursive tools follow it into the
 
 ```powershell
 # 1. verify: porcelain empty AND branch tip is an ancestor of the pass tip
+# 2. verify: no running container bind-mounts inside the tree
+docker ps --format '{{.Names}}' | ForEach-Object { docker inspect $_ --format '{{.Name}} {{range .Mounts}}{{.Source}}`n{{end}}' } | Select-String '<wt-path>'
 (Get-Item "<wt>\node_modules" -Force).Delete()   # unlink the junction AS A LINK - never -Recurse
 git -C <main> worktree remove --force <wt>
 git -C <main> worktree prune
 ```
+
+The **pass tree** (the orchestrator's landing worktree) gets the same deps junction as a builder
+tree — landing verification runs there and long-lived things start there. Never launch an end-state
+deliverable (a stack or service left running for the owner's inspection) from a disposable
+`wt-<NN>` tree: the remove SOP deletes the tree under it, and Docker re-materialises vanished bind
+sources as empty root-owned dirs — containers look up but are bricked. Start end-states from the
+pass tree or a dedicated ops checkout that outlives the pass.
 
 ## Windows capture gotcha
 
