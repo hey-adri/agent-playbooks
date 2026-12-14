@@ -78,6 +78,19 @@ re-point the last tags. Never hack intermediate commits.
 
 Nothing pushes without the owner's explicit word.
 
+## After the merge
+
+- **Tag disposition is a stated decision.** The `rev/*` review map is browse-while-reviewing
+  material; at merge, decide explicitly whether it stays. If it is pruned, classify by
+  campaign-range membership, never by tag-name pattern — a previous pass's leftovers wear the
+  same pattern (one campaign deleted 90 tags and kept 43 lookalikes this way).
+- **Rewritten hashes are dead.** If the branch was rewritten before landing (reword, squash,
+  rebase), the old SHAs are unreachable: cite only hashes reachable from the pushed tip, and
+  mark superseded ones "never cite" in the ledger so no later report resurrects them.
+- **Review commits re-run gate 1.** Any commit added to the review branch after the final gate
+  (review iteration) invalidates the recorded byte-identity: re-measure the diff against the
+  re-targeted source tip and re-point the final tags before pushing.
+
 ## Files
 
 - [`prompts/rebuild-builder.md`](prompts/rebuild-builder.md) — per-theme builder dispatch.
