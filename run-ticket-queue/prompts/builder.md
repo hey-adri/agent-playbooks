@@ -29,7 +29,9 @@ exact sums vs baseline, sanctioned flake remedy} · {cite-multiset method vs bas
 the expected changed-file set} · pins zero-diff by expectation.
 
 Measure the BASE first and let measured numbers govern — numbers quoted in your dispatch are hints,
-and a hint that differs from the measurement is a finding for your report, not a target. Capture
+and a hint that differs from the measurement is a finding for your report, not a target. Refer to
+code by **path, not library guess** — a guessed library name you repeat propagates into your commit
+message. Capture
 suite output through a file (`cmd /c "<cmd> > log 2>&1"` on Windows — PowerShell pipes buffer until
 the process exits), and run the type-check and the suite sequentially, never concurrently.
 
@@ -39,4 +41,5 @@ the temp folder, and report it.
 
 EVIDENCE: write `BUILD{NN}.md` to `{temp dir}` (never the worktree), following `templates/BUILD.md`.
 
-REPORT ≤ 15 lines: SHAs, gates PASS/FAIL with numbers, rulings and any skips.
+REPORT ≤ 15 lines: SHAs, gates PASS/FAIL with numbers, rulings and any skips. Work is not done
+until it is committed — report only SHAs you created, never an index state.

@@ -69,7 +69,9 @@ the repo's **graphify** graph. Before any ticket, verify both are present; if ei
    feature bundles (§ End of pass).
 4. **Baselines measured at the pass base commit** and written to the notes file: test sums,
    type-check state, provenance-cite multiset, and the structural metric (import-SCC count via
-   `graphify`). These are the numbers every ticket's gates are checked against.
+   `graphify`). These are the numbers every ticket's gates are checked against. Probe the install
+   first where the repo ships an install-integrity check (e.g. `node scripts/check-install.mjs`):
+   a corrupt `node_modules` otherwise surfaces mid-setup as a cryptic "`tsc` is not recognized".
 5. **Notes file created** from [`templates/orchestrator-notes.md`](templates/orchestrator-notes.md)
    in the temp/shared folder (never the repo): baselines, environment gotchas, ticket state, lessons.
    Every subagent prompt points at it.
@@ -100,7 +102,10 @@ have.
    available (junction/symlink to a complete install — builders never install); copy the env file.
 2. **Builder** → 1–5 commits, in order: pins first, then moves/fixes, then doc/status truth.
    Behaviour-changing tickets build via `tdd`. Dispatch [`prompts/builder.md`](prompts/builder.md).
-   *Done when:* the builder reports ≤15 lines with SHAs, gate numbers, and rulings.
+   *Done when:* the builder reports ≤15 lines with SHAs, gate numbers, and rulings — every claim a
+   **commit object**: index state is volatile, so staged-but-uncommitted work is not done work (it
+   gets swept into someone else's commit or lost). On a shared worktree, commit with pathspecs —
+   never a bare `commit -a` — and the orchestrator clears stale index state before each landing.
 3. **Review round** — call `code-review` on the ticket diff (Standards + Spec), and run the GV
    sub-agent in parallel. Adjudicate the builder's rulings in the Spec axis. Dispatch
    [`prompts/review.md`](prompts/review.md) and [`prompts/gate-verify.md`](prompts/gate-verify.md).
@@ -151,6 +156,17 @@ Protected branches (`main`/`develop`) advance only through the owner's MR.
 Record the project's exact commands in the notes file; the gate *classes* are constant:
 
 - **Type-check** — zero errors.
+- **Harness honesty** — green is the exit code **plus** clean harness output:
+  tee the run and fail on config warnings. A runner that prints
+  `Validation Warning: unknown option` while exiting 0 has not applied your
+  config — a watchdog that never applied hid behind exactly this for weeks.
+- **No silent skips** — a gate that cannot run (missing credential, missing
+  tool) states SKIP in the verdict; a skipped gate never counts toward green.
+  (A provenance gate skipped itself all campaign for want of a CI token, and
+  the pipeline stayed green.)
+- **Artifact build** — the production build runs MID-pass, not just at close:
+  render harnesses skip serialization and prerender paths, so that class of
+  breakage surfaces late and expensive otherwise.
 - **Full test suite, exact sums** against the recorded baseline. Use the project's required flags
   (a bare runner invocation can silently skip them — keep the real command in the notes file).
   Attribute every sum delta to named new/removed tests. A known flake gets a documented sanctioned
@@ -203,7 +219,9 @@ gate-verify and a11y variants stop at a read-only checkpoint instead of a commit
 Then spawn a **fresh** subagent from that handoff
 ([`templates/handoff-partN.md`](templates/handoff-partN.md)). Reuse a builder session only for its
 fold round; the review round and cumulative rounds get fresh sessions. A session that already did a
-full build or review pass is spent — start the next round fresh.
+full build or review pass is spent — start the next round fresh. Heartbeat long-runners: silence
+past ~1h is a status check, not a success signal (a dead builder sat unnoticed for 15h once — the
+ticket looked in-flight and wasn't).
 
 ## End of pass
 
@@ -217,8 +235,9 @@ full build or review pass is spent — start the next round fresh.
   pass): ask now, with a recommendation, and act on the answer. The rebuild stays an escape hatch
   — green-at-merge + landing-sequence tags (§ Per-ticket loop) are what keep it unnecessary.
 - Ask the owner to run the `retro` skill on the pass; the register is its input.
-- Owner-only actions listed explicitly: open the one MR to trunk; rebase stale sibling branches
-  against the absorbed trunk.
+- Owner-only actions listed explicitly: open the one MR to trunk — its source is the pass/review
+  branch, **never a provenance branch** (the merge may auto-delete the source, and a provenance
+  branch must outlive every MR); rebase stale sibling branches against the absorbed trunk.
 - During the pass, audits stay frozen — new findings go to the register, not a re-run. (The a11y
   axis is diff-scoped — loop step 3.)
 
@@ -232,6 +251,8 @@ full build or review pass is spent — start the next round fresh.
   register entry, merge message, entry-point handoff, mid-session handoff, orchestrator notes.
 - [`scripts/post-note.mjs`](scripts/post-note.mjs) — posts an ASCII note body file to a GitLab
   issue (the tracker bookkeeping of a landing).
+- [`scripts/glab-api.mjs`](scripts/glab-api.mjs) — raw-byte `glab api` caller for issue payloads
+  (Windows shells corrupt UTF-8 JSON through redirects).
 
 ## Optional: enforcement plugin
 

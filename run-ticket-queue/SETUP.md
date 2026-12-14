@@ -97,7 +97,8 @@ or environments without the CLI, set `GRAPHIFY_SKIP_HOOK=1`.
 
 Cut: `git worktree add <temp>\worktrees\wt-<NN>-<slug> -b sweep-<NN>-<slug> <pass-tip>`; give it deps
 without an install — `cmd /c mklink /J <wt>\node_modules <complete-tree>\node_modules` — and copy the
-env file (`.env.local`). Builders never install.
+repo's ignored env file (read `.gitignore` for its name; it is not always `.env.local` — Silice uses
+`.env`). Builders never install.
 
 Remove (the SOP — a junction is a link, and recursive tools follow it into the real tree):
 
@@ -124,6 +125,11 @@ PowerShell pipes buffer a native command's output until the process exits — a 
 instead: `cmd /c "npm test > %TEMP%\run.log 2>&1"`, then read the log; corroborate exits from log
 bodies (cmd expands `%ERRORLEVEL%` at parse time inside one line). Run the type-check and the suite
 sequentially; keep at most ~3 concurrent suite runners on a shared box.
+
+Command **arguments** are ASCII-only — non-ASCII characters in an argument (em-dashes, accents) can
+be rejected by the portable shell scanner; keep Spanish text inside files and pass file paths. Write
+message/payload files with the file-writing tool, never inline `node -e` strings, and run gate-dependent
+git steps one call at a time, each gated on `$LASTEXITCODE`.
 
 ## Rule
 
