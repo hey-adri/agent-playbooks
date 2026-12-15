@@ -30,10 +30,10 @@ the expected changed-file set} · pins zero-diff by expectation.
 
 Measure the BASE first and let measured numbers govern — numbers quoted in your dispatch are hints,
 and a hint that differs from the measurement is a finding for your report, not a target. Refer to
-code by **path, not library guess** — a guessed library name you repeat propagates into your commit
-message. Capture
-suite output through a file (`cmd /c "<cmd> > log 2>&1"` on Windows — PowerShell pipes buffer until
-the process exits), and run the type-check and the suite sequentially, never concurrently.
+code by **path, not library guess**: a guessed library name you repeat propagates into your commit
+message and every citation that follows it. Capture suite output through a file
+(`cmd /c "<cmd> > log 2>&1"` on Windows — PowerShell pipes buffer until the process exits), and run
+the type-check and the suite sequentially, never concurrently.
 
 CONTEXT RULE: cap 260k; at ~70% weigh finishing without crossing 80%; if not, or at 80%: stop at a
 green commit boundary, write `HANDOFF-{N}-builder-part{P}.md` (done / pending / decisions / next) to

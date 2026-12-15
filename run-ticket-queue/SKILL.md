@@ -159,14 +159,16 @@ Record the project's exact commands in the notes file; the gate *classes* are co
 - **Harness honesty** — green is the exit code **plus** clean harness output:
   tee the run and fail on config warnings. A runner that prints
   `Validation Warning: unknown option` while exiting 0 has not applied your
-  config — a watchdog that never applied hid behind exactly this for weeks.
+  config — probe at pass start that each config knob actually applies (a
+  warning about an option names a config you don't have); a watchdog that
+  never applied hid behind exactly this for weeks.
 - **No silent skips** — a gate that cannot run (missing credential, missing
   tool) states SKIP in the verdict; a skipped gate never counts toward green.
   (A provenance gate skipped itself all campaign for want of a CI token, and
   the pipeline stayed green.)
 - **Artifact build** — the production build runs MID-pass, not just at close:
-  render harnesses skip serialization and prerender paths, so that class of
-  breakage surfaces late and expensive otherwise.
+  render harnesses skip the serialization and prerender paths, so that class
+  of breakage surfaces late and expensive otherwise.
 - **Full test suite, exact sums** against the recorded baseline. Use the project's required flags
   (a bare runner invocation can silently skip them — keep the real command in the notes file).
   Attribute every sum delta to named new/removed tests. A known flake gets a documented sanctioned

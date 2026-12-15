@@ -58,7 +58,8 @@ and imitate; copy and structure nits (wrong-language strings inside a
 - Findings that block a *task* (not just a component) get the task named in
   the ticket: "keyboard user cannot remove an active filter".
 - An owner override of a conformance claim is recorded, not argued: the
-  claim is withdrawn, the affected pins are **re-pinned to the chosen value
-  with the measured ratio documented in the test** — never deleted. The
-  evidence bar for the override's fallout (contrast legs, ratchet rows) is
-  the same as for any finding: measured, current-build numbers.
+  claim is withdrawn and the affected pins **re-pinned, never deleted** —
+  the re-pin mechanics (chosen value, measured ratio documented in the
+  test) are [EVIDENCE.md](EVIDENCE.md)'s anti-gaming rule. The evidence
+  bar for the override's fallout (contrast legs, ratchet rows) is the same
+  as for any finding: measured, current-build numbers.

@@ -127,7 +127,7 @@ bodies (cmd expands `%ERRORLEVEL%` at parse time inside one line). Run the type-
 sequentially; keep at most ~3 concurrent suite runners on a shared box.
 
 Command **arguments** are ASCII-only — non-ASCII characters in an argument (em-dashes, accents) can
-be rejected by the portable shell scanner; keep Spanish text inside files and pass file paths. Write
+be rejected by the portable shell scanner; keep non-ASCII text inside files and pass file paths. Write
 message/payload files with the file-writing tool, never inline `node -e` strings, and run gate-dependent
 git steps one call at a time, each gated on `$LASTEXITCODE`.
 

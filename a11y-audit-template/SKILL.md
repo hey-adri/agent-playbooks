@@ -58,51 +58,24 @@ Component-level: the same scan inside the project's render tests.
 Semantics proxies: accessible-name, role and ARIA-snapshot assertions.
 What each of these can and cannot prove: [EVIDENCE.md](EVIDENCE.md).
 
-Sweeps at route scale add their own harness rules (wave-2 precedent: 34
-routes, one script, baseline + postfix runs):
-
-- **Deterministic state, whatever the backend does** — a data fixture or a
-  helper server serving the last good payload, so a scan never samples a
-  degraded page; record the deviation from live data in the report. Scan a
-  **settled, foreground** page: background tabs and running animations
-  fabricate contrast and spinner hits.
-- **Broad passes run against a production build/server**, not a dev harness
-  (dev servers leak per-tab connections and die mid-sweep); close each tab
-  the moment its scan ends.
-- **Label every number with the build SHA it was measured on** — a rescan
-  runs the same script at the exact tip; a drifted SHA invalidates the
-  counts, and re-labeling stale numbers is how a report starts lying.
-- **Roll the JSONs up into a heat map** (rule × route, node counts, routes
-  descending): the matrix, not the per-route files, is what gets reviewed
-  and drives ticket rollups.
-- **Committed evidence must be build-inert** (`.json`/`.md`/`.txt` — the
-  framework type-checks the tree it lands in), and the production artifact
-  build runs MID-campaign, not just at close: render harnesses skip the
-  serialization and prerender paths that break in production.
-- **The evidence trail must not dangle**: a committed report may cite only
-  evidence that lives in the tree (or is explicitly marked ephemeral), and
-  rollups are RECOMPUTED from the committed corpus, never hand-maintained —
-  hand-edited summaries drift from the data they summarize. Decide binary
-  retention (screenshots in or out) once, in the skill, not per wave.
+Sweeps at route scale run their own harness discipline — deterministic
+state source, production server for broad passes, heat-map rollups,
+evidence durability: [SWEEPS.md](SWEEPS.md).
 
 ### Inspect — manual keyboard walk + screen-reader pass
 
 Walk the page type tab-only per [KEYBOARD-WALK.md](KEYBOARD-WALK.md):
 reachable set, tab order, traps, focus visibility, Escape behavior — at 100%
 and 400% zoom. Then the SR pass on the AT matrix in [EVIDENCE.md](EVIDENCE.md)
-— only where AT is a declared axis; where it is scoped out, say so on every
-report and file the AT items as a human-checklist backlog instead.
+— only where AT is a declared axis; the scoped-out discipline is that file's
+declaration rule.
 Diff every bespoke widget against its APG pattern with the keyboard-map diff
 template in [APG-PATTERNS.md](APG-PATTERNS.md).
 
-Probe with honest instruments (each of these produced a false finding before
-the rule existed): drive focus-triggered UI (tooltips, focus rings) with
-**trusted key events** — programmatic `el.focus()` fails `:focus-visible` and
-fakes broken widgets; measure exposure from the **accessibility tree**, not
-tab-stop enumeration — roving-tabindex composites legitimately show one stop;
-evidence dismissal as node **absence** from the DOM, not visibility styling —
-transitions keep exited children mounted, and a hidden-but-mounted overlay
-also poisons any logic waiting for it to unmount.
+Probe with honest instruments — trusted key events for focus-triggered UI,
+exposure read from the accessibility tree, dismissal proven by node
+**absence**; the full rules and the false findings that earned them:
+[EVIDENCE.md](EVIDENCE.md)'s anti-gaming rules.
 
 ### Fix — severity-first, visual identity preserved
 

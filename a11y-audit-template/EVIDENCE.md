@@ -52,9 +52,9 @@ keyboard/SR behavior without walk or AT evidence (see SEVERITY.md).
   mode flips, timing. A perfect tree can still announce garbage; snapshots
   are proxies, never AT passes. Nor **production behaviour**: a render
   harness skips the serialization and prerender paths (props that pass
-  every jsdom test can break the production build), and it models remounts
-  that real timing defeats — focus-restoration pins are necessary, not
-  sufficient, and the production build is its own evidence tier.
+  every render-harness test can break the production build), and it models
+  remounts that real timing defeats — focus-restoration pins are necessary,
+  not sufficient, and the production build is its own evidence tier.
 
 ### Accessible name and role assertions
 
@@ -85,9 +85,8 @@ pass in NVDA+Chrome says nothing about VoiceOver+Safari. Record SR + browser
 
 Where the AT axis is **scoped out** (no AT installed, owner ruling), the
 discipline is declaration, not silence: every report names the axes actually
-exercised ("green = axe + keyboard-walk + review-verified"), the AT items
-live on as a human-checklist backlog, and no artifact ever reads as AT
-conformance. Absence of AT evidence is not AT evidence.
+exercised ("green = axe + keyboard-walk + review-verified"), and the AT items
+live on as a human-checklist backlog.
 
 Checklist evidence attached to a ticket = what was heard (verbatim
 announcement), the combo + versions, the page state, and pass/fail per item.

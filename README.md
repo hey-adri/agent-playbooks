@@ -20,7 +20,7 @@ never hardcoded.
   severity-first fix, evidence report + evidence-shaped tickets), generalized from the Silice wave
   and hardened by the RetractBase campaign, with every project-specific part opened as a
   calibration slot — including `{axes}`, the declared evidence axes that define what "green" may
-  claim (an axis scoped out becomes a human-checklist backlog, never a conformance claim). Port it
+  claim. Port it
   into a UI repo, fill the slots, rename to `a11y-audit`, and keep calibrating it at every wave
   close. User-invoked: a seed you port by name; the calibrated repo copy is what fires in a project.
 - **[`ordered-review-rebuild`](ordered-review-rebuild/SKILL.md)** — the escape hatch for epic
